@@ -1,0 +1,15 @@
+# Liaison statique de la CRT musl pour les builds Docker `FROM scratch`.
+#
+# On utilise des sections [target.<triple>] explicites (pas un cfg()) parce que
+# sur rust:1-alpine, host == target == *-unknown-linux-musl ; un cfg appliquerait
+# le flag aussi aux proc-macros, ce qui casse leur compilation (impossible de
+# produire un cdylib statique).
+#
+# Avec ce config + `cargo build --target=<triple>` explicite, cargo n'applique
+# ces rustflags qu'aux artefacts cibles, jamais aux scripts host.
+
+[target.x86_64-unknown-linux-musl]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+[target.aarch64-unknown-linux-musl]
+rustflags = ["-C", "target-feature=+crt-static"]

@@ -1,0 +1,35 @@
+services:
+  tautulli2tracearr:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      platforms:
+        - linux/amd64
+        - linux/arm64
+    image: tautulli2tracearr:latest
+    container_name: tautulli2tracearr
+    restart: unless-stopped
+
+    ports:
+      - "${BIND_PORT:-8181}:8181"
+
+    environment:
+      TRACEARR_URL: "${TRACEARR_URL}"
+      TRACEARR_TOKEN: "${TRACEARR_TOKEN}"
+      TAUTULLI_API_KEY: "${TAUTULLI_API_KEY}"
+      TRACEARR_SERVER_ID: "${TRACEARR_SERVER_ID:-}"
+      REQUEST_TIMEOUT_SECS: "${REQUEST_TIMEOUT_SECS:-30}"
+      RUST_LOG: "${RUST_LOG:-info,tautulli2tracearr=info,tower_http=info}"
+
+    # Hardening — l'image scratch n'a ni shell ni binaires : tout est déjà
+    # minimal, on durcit en plus le runtime.
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+
+    # Pas de healthcheck : l'image scratch n'embarque ni curl/wget ni shell.
+    # Pour en activer un, ajouter un binaire healthcheck dédié dans l'image,
+    # ou bien un sidecar HTTP. Le port `BIND_PORT` peut être sondé en TCP
+    # depuis l'extérieur si nécessaire.
